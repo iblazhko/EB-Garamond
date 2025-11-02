@@ -1,9 +1,30 @@
 NAME=EBGaramond
+
 TAG_COMMIT := $(shell git rev-list --abbrev-commit --tags --max-count=1)
+ifndef TAG_COMMIT
+override TAG_COMMIT := 000000000
+endif
+
 TAG := $(shell git describe --abbrev=0 --tags ${TAG_COMMIT} 2>/dev/null || true)
+ifndef TAG
+override TAG := local
+endif
+
 COMMIT := $(shell git rev-parse --short HEAD)
+ifndef COMMIT
+override COMMIT := 000000000
+endif
+
 DATE := $(shell git log -1 --format=%cd --date=format:"%Y%m%d")
+ifndef DATE
+override DATE := $(shell date +"%Y%m%d")
+endif
+
 VERSION := $(TAG:v%=%)
+ifndef VERSION
+override VERSION := $(shell date +"%Y%m%d")-local
+endif
+
 ifneq ($(COMMIT), $(TAG_COMMIT))
 	VERSION := $(VERSION)-next-$(COMMIT)-$(DATE)
 endif
